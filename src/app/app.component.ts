@@ -1,9 +1,9 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { HelloComponent } from './hello/hello.component';
-import { CongratsComponent } from './congrats/congrats.component';
-import { PillGroupComponent } from './pill-group/pill-group.component';
-import { SocialLinkComponent } from './social-link/social-link.component';
+import { HelloComponent } from './components/hello/hello.component';
+import { CongratsComponent } from './components/congrats/congrats.component';
+import { PillGroupComponent } from './components/pill-group/pill-group.component';
+import { SocialLinkComponent } from './components/social-link/social-link.component';
 
 @Component({
   selector: 'app-root',
