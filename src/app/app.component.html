@@ -1,11 +1,4 @@
-<!-- * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * -->
-<!-- * * * * * * * * * * * The content below * * * * * * * * * * * -->
-<!-- * * * * * * * * * * is only a placeholder * * * * * * * * * * -->
-<!-- * * * * * * * * * * and can be replaced.  * * * * * * * * * * -->
-<!-- * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * -->
-<!-- * * * * * * * * * Delete the template below * * * * * * * * * -->
-<!-- * * * * * * * to get started with your project! * * * * * * * -->
-<!-- * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * -->
+
 
 <style>
   :host {
@@ -129,40 +122,19 @@
   <div class="content">
     <div class="left-side">
       <img class="angular-logo" src="/assets/icons/angular-logo.svg" alt="Angular" />
-      <app-hello [title]="title"></app-hello>
-      <app-congrats></app-congrats>
+      <app-hello [title]="title"/>
+      <app-congrats/>
     </div>
     <div class="divider" role="separator" aria-label="Divider"></div>
     <div class="right-side">
-      <app-pill-group></app-pill-group>
+      <app-pill-group/>
       <div class="social-links">
-        <app-social-link
-          href="https://github.com/angular/angular"
-          ariaLabel="Github"
-          svgPath="assets/icons/github.svg"
-        ></app-social-link>
-        <app-social-link
-          href="https://twitter.com/angular"
-          ariaLabel="Twitter"
-          svgPath="assets/icons/twitter.svg"
-        ></app-social-link>
-        <app-social-link
-          href="https://www.youtube.com/channel/UCbn1OgGei-DV7aSRo_HaAiw"
-          ariaLabel="Youtube"
-          svgPath="assets/icons/youtube.svg"
-        ></app-social-link>
+        <app-social-link href="https://github.com/angular/angular" ariaLabel="Github" svgPath="assets/icons/github.svg"/>
+        <app-social-link href="https://twitter.com/angular" ariaLabel="Twitter" svgPath="assets/icons/twitter.svg"/>
+        <app-social-link href="https://www.youtube.com/channel/UCbn1OgGei-DV7aSRo_HaAiw" ariaLabel="Youtube" svgPath="assets/icons/youtube.svg"/>
       </div>
     </div>
   </div>
 </main>
-
-<!-- * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * -->
-<!-- * * * * * * * * * * * The content above * * * * * * * * * * * * -->
-<!-- * * * * * * * * * * is only a placeholder * * * * * * * * * * * -->
-<!-- * * * * * * * * * * and can be replaced.  * * * * * * * * * * * -->
-<!-- * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * -->
-<!-- * * * * * * * * * * End of Placeholder  * * * * * * * * * * * * -->
-<!-- * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * -->
-
 
 <router-outlet />
