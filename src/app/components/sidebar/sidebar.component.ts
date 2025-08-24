@@ -24,6 +24,16 @@ import { RouterModule } from '@angular/router';
             Other
           </a>
         </li>
+        <li class="nav-item">
+          <a routerLink="/shape" [queryParams]="{id: '1'}" routerLinkActive="active" class="nav-link">
+            Shape 1
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/shape" [queryParams]="{id: '2'}" routerLinkActive="active" class="nav-link">
+            Shape 2
+          </a>
+        </li>
       </ul>
     </nav>
   `,
