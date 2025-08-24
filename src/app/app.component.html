@@ -54,6 +54,12 @@
     color: var(--gray-700);
   }
 
+  .main-content {
+    margin-left: 250px;
+    min-height: 100vh;
+    padding: 1rem;
+  }
+
   main {
     width: 100%;
     min-height: 100%;
@@ -63,6 +69,61 @@
     padding: 1rem;
     box-sizing: inherit;
     position: relative;
+  }
+
+  .angular-logo {
+    max-width: 9.2rem;
+  }
+
+  .content {
+    display: flex;
+    justify-content: space-around;
+    width: 100%;
+    max-width: 700px;
+    margin-bottom: 3rem;
+  }
+
+  .divider {
+    width: 1px;
+    background: var(--red-to-pink-to-purple-vertical-gradient);
+    margin-inline: 0.5rem;
+  }
+
+  .social-links {
+    display: flex;
+    align-items: center;
+    gap: 0.73rem;
+    margin-top: 1.5rem;
+  }
+
+  .social-links path {
+    transition: fill 0.3s ease;
+    fill: var(--gray-400);
+  }
+
+  .social-links a:hover svg path {
+    fill: var(--gray-900);
+  }
+
+  @media screen and (max-width: 650px) {
+    .content {
+      flex-direction: column;
+      width: max-content;
+    }
+
+    .divider {
+      height: 1px;
+      width: 100%;
+      background: var(--red-to-pink-to-purple-horizontal-gradient);
+      margin-block: 1.5rem;
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .main-content {
+      margin-left: 0;
+      margin-top: 60px;
+    }
   }
 
   .angular-logo {
@@ -118,23 +179,23 @@
   }
 </style>
 
-<main class="main">
-  <div class="content">
-    <div class="left-side">
-      <img class="angular-logo" src="/assets/icons/angular-logo.svg" alt="Angular" />
-      <app-hello [title]="title"/>
-      <app-congrats/>
-    </div>
-    <div class="divider" role="separator" aria-label="Divider"></div>
-    <div class="right-side">
-      <app-pill-group/>
-      <div class="social-links">
-        <app-social-link href="https://github.com/angular/angular" ariaLabel="Github" svgPath="assets/icons/github.svg"/>
-        <app-social-link href="https://twitter.com/angular" ariaLabel="Twitter" svgPath="assets/icons/twitter.svg"/>
-        <app-social-link href="https://www.youtube.com/channel/UCbn1OgGei-DV7aSRo_HaAiw" ariaLabel="Youtube" svgPath="assets/icons/youtube.svg"/>
+<app-sidebar></app-sidebar>
+<div class="main-content">
+  <main class="main">
+    <div class="content">
+      <div class="left-side">
+        <img class="angular-logo" src="/assets/icons/angular-logo.svg" alt="Angular" />
+        <router-outlet />
+      </div>
+      <div class="divider" role="separator" aria-label="Divider"></div>
+      <div class="right-side">
+        <app-pill-group/>
+        <div class="social-links">
+          <app-social-link href="https://github.com/angular/angular" ariaLabel="Github" svgPath="assets/icons/github.svg"/>
+          <app-social-link href="https://twitter.com/angular" ariaLabel="Twitter" svgPath="assets/icons/twitter.svg"/>
+          <app-social-link href="https://www.youtube.com/channel/UCbn1OgGei-DV7aSRo_HaAiw" ariaLabel="Youtube" svgPath="assets/icons/youtube.svg"/>
+        </div>
       </div>
     </div>
-  </div>
-</main>
-
-<router-outlet />
+  </main>
+</div>
