@@ -7,12 +7,7 @@ import { SocialLinkComponent } from './components/social-link/social-link.compon
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [
-    RouterOutlet,
-    SidebarComponent,
-    PillGroupComponent,
-    SocialLinkComponent
-  ],
+  imports: [RouterOutlet, SidebarComponent, PillGroupComponent, SocialLinkComponent],
   templateUrl: './app.component.html'
 })
 export class AppComponent {

@@ -3,7 +3,7 @@ import { Component, Input } from '@angular/core';
 @Component({
   selector: 'app-hello',
   standalone: true,
-  template: `<h1>Hello, {{ title }}</h1>`,
+  template: `<h1>Hello</h1>`,
   styles: [
     `
     h1 {
@@ -21,8 +21,6 @@ import { Component, Input } from '@angular/core';
     `
   ]
 })
-export class HelloComponent {
-  @Input() title = '';
-}
+export class HelloComponent {}
 
 
