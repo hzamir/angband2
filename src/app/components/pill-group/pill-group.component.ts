@@ -40,7 +40,6 @@ import { Component } from '@angular/core';
       display: flex;
       flex-direction: column;
       align-items: start;
-      flex-wrap: wrap;
       gap: 1.25rem;
     }
 
@@ -55,12 +54,10 @@ import { Component } from '@angular/core';
       border-radius: 2.75rem;
       border: 0;
       transition: background 0.3s ease;
-      font-family: var(--inter-font);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       font-size: 0.875rem;
-      font-style: normal;
       font-weight: 500;
       line-height: 1.4rem;
-      letter-spacing: -0.00875rem;
       text-decoration: none;
     }
 

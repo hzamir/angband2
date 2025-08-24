@@ -15,8 +15,7 @@ import { SocialLinkComponent } from './components/social-link/social-link.compon
     PillGroupComponent,
     SocialLinkComponent
   ],
-  templateUrl: './app.component.html',
-  styleUrl: './app.component.css'
+  templateUrl: './app.component.html'
 })
 export class AppComponent {
   title = 'angband2';
