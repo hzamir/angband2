@@ -32,9 +32,6 @@ interface ShapeState {
         <button (click)="changeColor()">Change Color</button>
         <button (click)="resize()">Resize</button>
         <button (click)="reset()">Reset</button>
-        <span class="state-info">
-          Position: ({{ state.x }}, {{ state.y }}) | Size: {{ state.width }}x{{ state.height }}
-        </span>
       </div>
     </div>
   `,
@@ -91,12 +88,6 @@ interface ShapeState {
       background: #f0f0f0;
     }
 
-    .state-info {
-      margin-left: auto;
-      font-family: monospace;
-      font-size: 0.8rem;
-      color: #666;
-    }
   `]
 })
 export class DraggableShapeComponent implements OnInit {
@@ -123,7 +114,7 @@ export class DraggableShapeComponent implements OnInit {
     this.state.x = 50 + (shapeNum * 20);
     this.state.y = 50 + (shapeNum * 15);
     this.state.color = this.getRandomColor(shapeNum);
-    
+
     console.log(`DraggableShapeComponent ${this.shapeId} initialized with state:`, this.state);
   }
 
@@ -132,14 +123,14 @@ export class DraggableShapeComponent implements OnInit {
     if (this.isDragging) {
       const container = this.shapeElement.nativeElement.parentElement;
       const rect = container.getBoundingClientRect();
-      
+
       this.state.x = event.clientX - rect.left - this.dragOffset.x;
       this.state.y = event.clientY - rect.top - this.dragOffset.y;
-      
+
       // Keep shape within bounds
       this.state.x = Math.max(0, Math.min(this.state.x, rect.width - this.state.width));
       this.state.y = Math.max(0, Math.min(this.state.y, rect.height - this.state.height));
-      
+
       console.log(`Shape ${this.shapeId} moved to: (${this.state.x}, ${this.state.y})`);
     }
   }
@@ -158,7 +149,7 @@ export class DraggableShapeComponent implements OnInit {
   }
 
   changeColor() {
-    const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#feca57', '#ff9ff3', '#54a0ff'];
+    const colors = ['#f00', '#0f0', '#00f', '#ff', '#f0f', '#ff0'];
     const currentIndex = colors.indexOf(this.state.color);
     const nextIndex = (currentIndex + 1) % colors.length;
     this.state.color = colors[nextIndex];

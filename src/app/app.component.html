@@ -38,17 +38,83 @@
     margin-left: 250px;
     min-height: 100vh;
     padding: 1rem;
+    display: flex;
+    gap: 2rem;
+  }
+
+  .content-area {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .right-sidebar {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 250px;
+    padding: 1rem;
+  }
+
+  .divider {
+    width: 1px;
+    background: var(--red-to-pink-to-purple-vertical-gradient);
+    margin-inline: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .social-links {
+    display: flex;
+    align-items: center;
+    gap: 0.73rem;
+    margin-top: 1.5rem;
+  }
+
+  .social-links path {
+    transition: fill 0.3s ease;
+    fill: var(--gray-400);
+  }
+
+  .social-links a:hover svg path {
+    fill: var(--gray-900);
   }
 
   @media screen and (max-width: 768px) {
     .main-content {
       margin-left: 0;
       margin-top: 60px;
+      flex-direction: column;
+    }
+
+    .right-sidebar {
+      min-width: auto;
+    }
+
+    .divider {
+      height: 1px;
+      width: 100%;
+      background: var(--red-to-pink-to-purple-horizontal-gradient);
+      margin-block: 1.5rem;
     }
   }
 </style>
 
 <app-sidebar></app-sidebar>
 <div class="main-content">
-  <router-outlet />
+  <div class="content-area">
+    <router-outlet />
+  </div>
+  
+  <div class="divider" role="separator" aria-label="Divider"></div>
+  
+  <div class="right-sidebar">
+    <app-pill-group/>
+    <div class="social-links">
+      <app-social-link href="https://github.com/angular/angular" ariaLabel="Github" svgPath="assets/icons/github.svg"/>
+      <app-social-link href="https://twitter.com/angular" ariaLabel="Twitter" svgPath="assets/icons/twitter.svg"/>
+      <app-social-link href="https://www.youtube.com/channel/UCbn1OgGei-DV7aSRo_HaAiw" ariaLabel="Youtube" svgPath="assets/icons/youtube.svg"/>
+    </div>
+  </div>
 </div>
