@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, ViewChild, AfterViewInit, OnDestroy } from '@angular/core';
+import { Component, Input, OnInit, ViewChild, OnDestroy, AfterViewInit, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AgGridModule } from 'ag-grid-angular';
 import { ColDef, GridApi, GridReadyEvent, ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
@@ -15,7 +15,7 @@ ModuleRegistry.registerModules([AllCommunityModule]);
   standalone: true,
   imports: [CommonModule, AgGridModule],
   template: `
-    <div class="grid-container">
+    <div class="grid-container" #gridContainer>
       <h3>Grid {{ gridId }}</h3>
       
       <!-- Working container that makes the grid render -->
@@ -73,17 +73,17 @@ ModuleRegistry.registerModules([AllCommunityModule]);
     }
   `]
 })
-export class DataGridComponent implements OnInit, OnDestroy {
+export class DataGridComponent implements OnInit, OnDestroy, AfterViewInit {
   @Input() gridId: string = '';
-
-  @ViewChild('agGrid') agGrid!: any;
+  @ViewChild('gridContainer') gridContainer!: ElementRef;
 
   public gridApi!: GridApi;
   rowData: GridData[] = [];
   selectedRows: number = 0;
   scrollPosition: string = '0,0';
-
+  private pendingScrollRestore: boolean = false;
   private destroy$ = new Subject<void>();
+  private intersectionObserver?: IntersectionObserver;
 
   columnDefs: ColDef[] = [
     { field: 'id', headerName: 'ID', width: 80, sortable: true, filter: true },
@@ -107,7 +107,9 @@ export class DataGridComponent implements OnInit, OnDestroy {
     ).subscribe(() => {
       const currentUrl = this.router.url;
       if (currentUrl.includes(`/grid?id=${this.gridId}`)) {
-        this.restoreScrollPosition();
+        this.pendingScrollRestore = true;
+        // Try to restore immediately if grid is ready
+        this.attemptScrollRestore();
       }
     });
   }
@@ -116,7 +118,28 @@ export class DataGridComponent implements OnInit, OnDestroy {
     this.generateGridData();
   }
 
+  ngAfterViewInit() {
+    // Use IntersectionObserver to detect when component becomes visible
+    this.setupIntersectionObserver();
+  }
 
+  private setupIntersectionObserver() {
+    if (this.gridContainer?.nativeElement) {
+      this.intersectionObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting && this.pendingScrollRestore) {
+              // Component is visible again, try to restore scroll
+              setTimeout(() => this.attemptScrollRestore(), 0);
+            }
+          });
+        },
+        { threshold: 0.1 } // Trigger when even 10% is visible
+      );
+
+      this.intersectionObserver.observe(this.gridContainer.nativeElement);
+    }
+  }
 
   onGridReady(params: GridReadyEvent) {
     this.gridApi = params.api;
@@ -137,31 +160,36 @@ export class DataGridComponent implements OnInit, OnDestroy {
     this.rowData = this.mockDataService.generateGridData(100);
   }
 
-  private restoreScrollPosition() {
-    if (!this.gridApi)
+  private attemptScrollRestore() {
+    if (!this.gridApi || !this.scrollPosition || this.scrollPosition === '0,0') {
       return;
+    }
 
-    if (this.scrollPosition && this.scrollPosition !== '0,0') {
-      const [left, top] = this.scrollPosition.split(',').map(Number);
+    const [left, top] = this.scrollPosition.split(',').map(Number);
 
-      setTimeout(() => {
-        try {
-          if (top > 0) {
-            const rowIndex = Math.floor(top / 35);
-            this.gridApi.ensureIndexVisible(rowIndex, 'top');
-          }
-
-          if (left > 0) {
-            this.gridApi.ensureColumnVisible('id');
-          }
-        } catch (error) {
-          // Silent error handling for production
+    try {
+      // Check if grid is ready for scroll operations
+      if (this.gridApi.getDisplayedRowCount() > 0) {
+        if (top > 0) {
+          const rowIndex = Math.floor(top / 35);
+          this.gridApi.ensureIndexVisible(rowIndex, 'top');
         }
-      }, 300);
+
+        if (left > 0) {
+          this.gridApi.ensureColumnVisible('id');
+        }
+
+        this.pendingScrollRestore = false;
+      }
+    } catch (error) {
+      // Grid not ready yet, will retry when component becomes visible
     }
   }
 
   ngOnDestroy() {
+    if (this.intersectionObserver) {
+      this.intersectionObserver.disconnect();
+    }
     this.destroy$.next();
     this.destroy$.complete();
   }
