@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnDestroy, AfterViewInit, ElementRef, ViewChild } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AgGridModule } from 'ag-grid-angular';
 import { ColDef, GridApi, GridReadyEvent, ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
@@ -7,6 +7,7 @@ import { filter, takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { MockDataService, GridData } from '../../services/mock-data.service';
 import { RehydratableComponent } from '../rehydratable/rehydratable.component';
+import { RehydrateInterface } from '../rehydratable/rehydrate.interface';
 
 // Register AG Grid modules
 ModuleRegistry.registerModules([AllCommunityModule]);
@@ -19,9 +20,9 @@ ModuleRegistry.registerModules([AllCommunityModule]);
     <div class="grid-container">
       <h3>Grid {{ gridId }}</h3>
       
-      <app-rehydratable #rehydratableComponent>
+      <app-rehydratable>
         <!-- Working container that makes the grid render -->
-        <div style="width: 800px; height: 500px;">
+        <div style="width: 800px; height: 500px;" data-rehydratable>
           <ag-grid-angular
             #agGrid
             class="ag-theme-alpine"
@@ -76,9 +77,8 @@ ModuleRegistry.registerModules([AllCommunityModule]);
     }
   `]
 })
-export class DataGridComponent extends RehydratableComponent implements OnInit, OnDestroy, AfterViewInit {
+export class DataGridComponent extends RehydratableComponent implements OnInit {
   @Input() gridId: string = '';
-  @ViewChild('rehydratableComponent') rehydratableComponent!: RehydratableComponent;
 
   public gridApi!: GridApi;
   rowData: GridData[] = [];
@@ -120,18 +120,6 @@ export class DataGridComponent extends RehydratableComponent implements OnInit, 
     this.generateGridData();
   }
 
-  override ngAfterViewInit() {
-    super.ngAfterViewInit();
-    // Listen for rehydration events from the rehydratable component
-    if (this.rehydratableComponent) {
-      this.rehydratableComponent.rehydrate$.subscribe(() => {
-        if (this.pendingScrollRestore) {
-          this.attemptScrollRestore();
-        }
-      });
-    }
-  }
-
   onGridReady(params: GridReadyEvent) {
     this.gridApi = params.api;
   }
@@ -149,6 +137,13 @@ export class DataGridComponent extends RehydratableComponent implements OnInit, 
 
   generateGridData() {
     this.rowData = this.mockDataService.generateGridData(100);
+  }
+
+  // Implementation of RehydrateInterface
+  rehydrate(): void {
+    if (this.pendingScrollRestore) {
+      this.attemptScrollRestore();
+    }
   }
 
   private attemptScrollRestore() {
@@ -175,11 +170,5 @@ export class DataGridComponent extends RehydratableComponent implements OnInit, 
     } catch (error) {
       // Grid not ready yet, will retry when component becomes visible
     }
-  }
-
-  override ngOnDestroy() {
-    super.ngOnDestroy();
-    this.destroy$.next();
-    this.destroy$.complete();
   }
 }

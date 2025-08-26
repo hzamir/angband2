@@ -1,5 +1,6 @@
 import { Component, ElementRef, AfterViewInit, OnDestroy, ViewChild } from '@angular/core';
 import { Subject } from 'rxjs';
+import { RehydrateInterface } from './rehydrate.interface';
 
 @Component({
   selector: 'app-rehydratable',
@@ -21,9 +22,6 @@ export class RehydratableComponent implements AfterViewInit, OnDestroy {
   
   private intersectionObserver?: IntersectionObserver;
   protected destroy$ = new Subject<void>();
-  
-  // Public observable that parent components can subscribe to for rehydration events
-  rehydrate$ = new Subject<void>();
 
   ngAfterViewInit() {
     this.setupIntersectionObserver();
@@ -35,8 +33,8 @@ export class RehydratableComponent implements AfterViewInit, OnDestroy {
         (entries) => {
           entries.forEach(entry => {
             if (entry.isIntersecting) {
-              // Component is visible again, emit rehydration event
-              setTimeout(() => this.rehydrate$.next(), 0);
+              // Component is visible again, invoke rehydrate on the child
+              setTimeout(() => this.invokeRehydrate(), 0);
             }
           });
         },
@@ -47,19 +45,22 @@ export class RehydratableComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+  private invokeRehydrate() {
+    // Find the child component that implements RehydrateInterface
+    const childElement = this.container.nativeElement.querySelector('[data-rehydratable]');
+    if (childElement && childElement.componentInstance) {
+      const component = childElement.componentInstance;
+      if (typeof component.rehydrate === 'function') {
+        component.rehydrate();
+      }
+    }
+  }
+
   ngOnDestroy() {
     if (this.intersectionObserver) {
       this.intersectionObserver.disconnect();
     }
-    this.rehydrate$.next();
-    this.rehydrate$.complete();
     this.destroy$.next();
     this.destroy$.complete();
-  }
-
-  // Method that subclasses can override if they need custom rehydration logic
-  protected rehydrate(): void {
-    // Default implementation just emits the event
-    this.rehydrate$.next();
   }
 }
