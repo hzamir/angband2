@@ -2,7 +2,7 @@ import { Component, Input, OnInit, OnDestroy, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AgGridModule } from 'ag-grid-angular';
 import { ColDef, GridApi, GridReadyEvent, ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
-import { Router, NavigationEnd } from '@angular/router';
+import { Router } from '@angular/router';
 import { filter, takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { MockDataService, GridData } from '../../services/mock-data.service';
@@ -84,7 +84,6 @@ export class DataGridComponent extends RehydratableComponent implements OnInit {
   rowData: GridData[] = [];
   selectedRows: number = 0;
   scrollPosition: string = '0,0';
-  private pendingScrollRestore: boolean = false;
 
   columnDefs: ColDef[] = [
     { field: 'id', headerName: 'ID', width: 80, sortable: true, filter: true },
@@ -99,21 +98,10 @@ export class DataGridComponent extends RehydratableComponent implements OnInit {
   };
 
   constructor(
-    private router: Router,
-    private mockDataService: MockDataService
+    private mockDataService: MockDataService,
+    router: Router
   ) {
-    super(); // Call super constructor
-    this.router.events.pipe(
-      filter(event => event instanceof NavigationEnd),
-      takeUntil(this.destroy$)
-    ).subscribe(() => {
-      const currentUrl = this.router.url;
-      if (currentUrl.includes(`/grid?id=${this.gridId}`)) {
-        this.pendingScrollRestore = true;
-        // Try to restore immediately if grid is ready
-        this.attemptScrollRestore();
-      }
-    });
+    super(router); // Pass Router to parent constructor
   }
 
   ngOnInit() {
@@ -137,6 +125,16 @@ export class DataGridComponent extends RehydratableComponent implements OnInit {
 
   generateGridData() {
     this.rowData = this.mockDataService.generateGridData(100);
+  }
+
+  // Override parent method to determine if scroll restoration should be pending
+  protected override shouldSetPendingScrollRestore(currentUrl: string): boolean {
+    return currentUrl.includes(`/grid?id=${this.gridId}`);
+  }
+
+  // Override parent method to attempt immediate restoration
+  protected override attemptImmediateRestore(): void {
+    this.attemptScrollRestore();
   }
 
   // Implementation of RehydrateInterface

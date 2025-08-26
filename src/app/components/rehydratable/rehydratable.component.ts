@@ -1,5 +1,7 @@
 import { Component, ElementRef, AfterViewInit, OnDestroy, ViewChild } from '@angular/core';
 import { Subject } from 'rxjs';
+import { Router, NavigationEnd } from '@angular/router';
+import { filter, takeUntil } from 'rxjs/operators';
 import { RehydrateInterface } from './rehydrate.interface';
 
 @Component({
@@ -22,6 +24,21 @@ export class RehydratableComponent implements AfterViewInit, OnDestroy {
   
   private intersectionObserver?: IntersectionObserver;
   protected destroy$ = new Subject<void>();
+  protected pendingScrollRestore: boolean = false;
+
+  constructor(private router: Router) {
+    this.router.events.pipe(
+      filter(event => event instanceof NavigationEnd),
+      takeUntil(this.destroy$)
+    ).subscribe(() => {
+      const currentUrl = this.router.url;
+      if (this.shouldSetPendingScrollRestore(currentUrl)) {
+        this.pendingScrollRestore = true;
+        // Try to restore immediately if component is ready
+        this.attemptImmediateRestore();
+      }
+    });
+  }
 
   ngAfterViewInit() {
     this.setupIntersectionObserver();
@@ -54,6 +71,16 @@ export class RehydratableComponent implements AfterViewInit, OnDestroy {
         component.rehydrate();
       }
     }
+  }
+
+  // Method that subclasses can override to determine if scroll restoration should be pending
+  protected shouldSetPendingScrollRestore(currentUrl: string): boolean {
+    return false; // Default implementation - subclasses should override
+  }
+
+  // Method that subclasses can override to attempt immediate restoration
+  protected attemptImmediateRestore(): void {
+    // Default implementation does nothing - subclasses should override
   }
 
   ngOnDestroy() {
