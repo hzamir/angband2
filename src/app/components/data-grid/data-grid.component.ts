@@ -5,15 +5,10 @@ import { ColDef, GridApi, GridReadyEvent, ModuleRegistry, AllCommunityModule } f
 import { Router, NavigationEnd } from '@angular/router';
 import { filter, takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
+import { MockDataService, GridData } from '../../services/mock-data.service';
 
 // Register AG Grid modules
 ModuleRegistry.registerModules([AllCommunityModule]);
-
-interface GridData {
-  id: number;
-  name: string;
-  value: number;
-}
 
 @Component({
   selector: 'app-data-grid',
@@ -78,7 +73,7 @@ interface GridData {
     }
   `]
 })
-export class DataGridComponent implements OnInit, AfterViewInit, OnDestroy {
+export class DataGridComponent implements OnInit, OnDestroy {
   @Input() gridId: string = '';
 
   @ViewChild('agGrid') agGrid!: any;
@@ -102,7 +97,10 @@ export class DataGridComponent implements OnInit, AfterViewInit, OnDestroy {
     filter: true
   };
 
-  constructor(private router: Router) {
+  constructor(
+    private router: Router,
+    private mockDataService: MockDataService
+  ) {
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd),
       takeUntil(this.destroy$)
@@ -118,16 +116,10 @@ export class DataGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.generateGridData();
   }
 
-  ngAfterViewInit() {
-    if (this.agGrid && this.agGrid.api) {
-      this.gridApi = this.agGrid.api;
-      this.restoreScrollPosition();
-    }
-  }
+
 
   onGridReady(params: GridReadyEvent) {
     this.gridApi = params.api;
-    this.restoreScrollPosition();
   }
 
   onBodyScroll(event: any) {
@@ -142,20 +134,12 @@ export class DataGridComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   generateGridData() {
-    this.rowData = [];
-    for (let i = 1; i <= 100; i++) {
-      this.rowData.push({
-        id: i,
-        name: `Item ${i}`,
-        value: Math.floor(Math.random() * 1000)
-      });
-    }
+    this.rowData = this.mockDataService.generateGridData(100);
   }
 
   private restoreScrollPosition() {
-    if (!this.gridApi) {
+    if (!this.gridApi)
       return;
-    }
 
     if (this.scrollPosition && this.scrollPosition !== '0,0') {
       const [left, top] = this.scrollPosition.split(',').map(Number);
