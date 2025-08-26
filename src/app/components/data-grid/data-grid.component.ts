@@ -6,7 +6,7 @@ import { Router, NavigationEnd } from '@angular/router';
 import { filter, takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { MockDataService, GridData } from '../../services/mock-data.service';
-import { RehydratableWrapperComponent } from '../rehydratable/rehydratable-wrapper.component';
+import { RehydratableComponent } from '../rehydratable/rehydratable.component';
 
 // Register AG Grid modules
 ModuleRegistry.registerModules([AllCommunityModule]);
@@ -14,12 +14,12 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 @Component({
   selector: 'app-data-grid',
   standalone: true,
-  imports: [CommonModule, AgGridModule, RehydratableWrapperComponent],
+  imports: [CommonModule, AgGridModule, RehydratableComponent],
   template: `
     <div class="grid-container">
       <h3>Grid {{ gridId }}</h3>
       
-      <app-rehydratable-wrapper #rehydratableWrapper>
+      <app-rehydratable #rehydratableComponent>
         <!-- Working container that makes the grid render -->
         <div style="width: 800px; height: 500px;">
           <ag-grid-angular
@@ -36,7 +36,7 @@ ModuleRegistry.registerModules([AllCommunityModule]);
             style="width: 100%; height: 100%;">
           </ag-grid-angular>
         </div>
-      </app-rehydratable-wrapper>
+      </app-rehydratable>
     </div>
   `,
   styles: [`
@@ -76,16 +76,15 @@ ModuleRegistry.registerModules([AllCommunityModule]);
     }
   `]
 })
-export class DataGridComponent implements OnInit, OnDestroy, AfterViewInit {
+export class DataGridComponent extends RehydratableComponent implements OnInit, OnDestroy, AfterViewInit {
   @Input() gridId: string = '';
-  @ViewChild('rehydratableWrapper') rehydratableWrapper!: RehydratableWrapperComponent;
+  @ViewChild('rehydratableComponent') rehydratableComponent!: RehydratableComponent;
 
   public gridApi!: GridApi;
   rowData: GridData[] = [];
   selectedRows: number = 0;
   scrollPosition: string = '0,0';
   private pendingScrollRestore: boolean = false;
-  private destroy$ = new Subject<void>();
 
   columnDefs: ColDef[] = [
     { field: 'id', headerName: 'ID', width: 80, sortable: true, filter: true },
@@ -103,6 +102,7 @@ export class DataGridComponent implements OnInit, OnDestroy, AfterViewInit {
     private router: Router,
     private mockDataService: MockDataService
   ) {
+    super(); // Call super constructor
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd),
       takeUntil(this.destroy$)
@@ -120,10 +120,11 @@ export class DataGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.generateGridData();
   }
 
-  ngAfterViewInit() {
-    // Listen for rehydration events from the wrapper
-    if (this.rehydratableWrapper) {
-      this.rehydratableWrapper.rehydrate$.subscribe(() => {
+  override ngAfterViewInit() {
+    super.ngAfterViewInit();
+    // Listen for rehydration events from the rehydratable component
+    if (this.rehydratableComponent) {
+      this.rehydratableComponent.rehydrate$.subscribe(() => {
         if (this.pendingScrollRestore) {
           this.attemptScrollRestore();
         }
@@ -176,7 +177,8 @@ export class DataGridComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
-  ngOnDestroy() {
+  override ngOnDestroy() {
+    super.ngOnDestroy();
     this.destroy$.next();
     this.destroy$.complete();
   }

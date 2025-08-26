@@ -16,11 +16,14 @@ import { Subject } from 'rxjs';
     }
   `]
 })
-export abstract class RehydratableComponent implements AfterViewInit, OnDestroy {
+export class RehydratableComponent implements AfterViewInit, OnDestroy {
   @ViewChild('container') container!: ElementRef;
   
   private intersectionObserver?: IntersectionObserver;
   protected destroy$ = new Subject<void>();
+  
+  // Public observable that parent components can subscribe to for rehydration events
+  rehydrate$ = new Subject<void>();
 
   ngAfterViewInit() {
     this.setupIntersectionObserver();
@@ -32,8 +35,8 @@ export abstract class RehydratableComponent implements AfterViewInit, OnDestroy 
         (entries) => {
           entries.forEach(entry => {
             if (entry.isIntersecting) {
-              // Component is visible again, invoke rehydrate
-              setTimeout(() => this.rehydrate(), 0);
+              // Component is visible again, emit rehydration event
+              setTimeout(() => this.rehydrate$.next(), 0);
             }
           });
         },
@@ -48,10 +51,15 @@ export abstract class RehydratableComponent implements AfterViewInit, OnDestroy 
     if (this.intersectionObserver) {
       this.intersectionObserver.disconnect();
     }
+    this.rehydrate$.next();
+    this.rehydrate$.complete();
     this.destroy$.next();
     this.destroy$.complete();
   }
 
-  // Abstract method that subclasses must implement
-  protected abstract rehydrate(): void;
+  // Method that subclasses can override if they need custom rehydration logic
+  protected rehydrate(): void {
+    // Default implementation just emits the event
+    this.rehydrate$.next();
+  }
 }
