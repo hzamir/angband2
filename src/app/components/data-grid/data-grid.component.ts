@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, ViewChild, OnDestroy, AfterViewInit, ElementRef } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, AfterViewInit, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AgGridModule } from 'ag-grid-angular';
 import { ColDef, GridApi, GridReadyEvent, ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
@@ -6,6 +6,7 @@ import { Router, NavigationEnd } from '@angular/router';
 import { filter, takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { MockDataService, GridData } from '../../services/mock-data.service';
+import { RehydratableWrapperComponent } from '../rehydratable/rehydratable-wrapper.component';
 
 // Register AG Grid modules
 ModuleRegistry.registerModules([AllCommunityModule]);
@@ -13,27 +14,29 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 @Component({
   selector: 'app-data-grid',
   standalone: true,
-  imports: [CommonModule, AgGridModule],
+  imports: [CommonModule, AgGridModule, RehydratableWrapperComponent],
   template: `
-    <div class="grid-container" #gridContainer>
+    <div class="grid-container">
       <h3>Grid {{ gridId }}</h3>
       
-      <!-- Working container that makes the grid render -->
-      <div style="width: 800px; height: 500px;">
-        <ag-grid-angular
-          #agGrid
-          class="ag-theme-alpine"
-          [rowData]="rowData"
-          [columnDefs]="columnDefs"
-          [defaultColDef]="defaultColDef"
-          [animateRows]="true"
-          [rowHeight]="35"
-          (gridReady)="onGridReady($event)"
-          (bodyScroll)="onBodyScroll($event)"
-          (selectionChanged)="onSelectionChanged($event)"
-          style="width: 100%; height: 100%;">
-        </ag-grid-angular>
-      </div>
+      <app-rehydratable-wrapper #rehydratableWrapper>
+        <!-- Working container that makes the grid render -->
+        <div style="width: 800px; height: 500px;">
+          <ag-grid-angular
+            #agGrid
+            class="ag-theme-alpine"
+            [rowData]="rowData"
+            [columnDefs]="columnDefs"
+            [defaultColDef]="defaultColDef"
+            [animateRows]="true"
+            [rowHeight]="35"
+            (gridReady)="onGridReady($event)"
+            (bodyScroll)="onBodyScroll($event)"
+            (selectionChanged)="onSelectionChanged($event)"
+            style="width: 100%; height: 100%;">
+          </ag-grid-angular>
+        </div>
+      </app-rehydratable-wrapper>
     </div>
   `,
   styles: [`
@@ -75,7 +78,7 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 })
 export class DataGridComponent implements OnInit, OnDestroy, AfterViewInit {
   @Input() gridId: string = '';
-  @ViewChild('gridContainer') gridContainer!: ElementRef;
+  @ViewChild('rehydratableWrapper') rehydratableWrapper!: RehydratableWrapperComponent;
 
   public gridApi!: GridApi;
   rowData: GridData[] = [];
@@ -83,7 +86,6 @@ export class DataGridComponent implements OnInit, OnDestroy, AfterViewInit {
   scrollPosition: string = '0,0';
   private pendingScrollRestore: boolean = false;
   private destroy$ = new Subject<void>();
-  private intersectionObserver?: IntersectionObserver;
 
   columnDefs: ColDef[] = [
     { field: 'id', headerName: 'ID', width: 80, sortable: true, filter: true },
@@ -119,25 +121,13 @@ export class DataGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   ngAfterViewInit() {
-    // Use IntersectionObserver to detect when component becomes visible
-    this.setupIntersectionObserver();
-  }
-
-  private setupIntersectionObserver() {
-    if (this.gridContainer?.nativeElement) {
-      this.intersectionObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting && this.pendingScrollRestore) {
-              // Component is visible again, try to restore scroll
-              setTimeout(() => this.attemptScrollRestore(), 0);
-            }
-          });
-        },
-        { threshold: 0.1 } // Trigger when even 10% is visible
-      );
-
-      this.intersectionObserver.observe(this.gridContainer.nativeElement);
+    // Listen for rehydration events from the wrapper
+    if (this.rehydratableWrapper) {
+      this.rehydratableWrapper.rehydrate$.subscribe(() => {
+        if (this.pendingScrollRestore) {
+          this.attemptScrollRestore();
+        }
+      });
     }
   }
 
@@ -187,9 +177,6 @@ export class DataGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   ngOnDestroy() {
-    if (this.intersectionObserver) {
-      this.intersectionObserver.disconnect();
-    }
     this.destroy$.next();
     this.destroy$.complete();
   }
