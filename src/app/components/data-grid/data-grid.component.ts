@@ -124,7 +124,6 @@ export class DataGridComponent extends RehydratableComponent implements OnInit {
 
   // Implementation of RehydrateInterface
   override rehydrate(): void {
-    console.log('rehydrating');
     // Always check if this is a grid route that needs scroll restoration
     const currentUrl = this.router.url;
     if (currentUrl.includes(`/grid?id=${this.gridId}`)) {
@@ -134,7 +133,6 @@ export class DataGridComponent extends RehydratableComponent implements OnInit {
   }
 
   private attemptScrollRestore() {
-    console.log(`attemptScrollRestore`);
     if (!this.gridApi || !this.scrollPosition) {
       return;
     }

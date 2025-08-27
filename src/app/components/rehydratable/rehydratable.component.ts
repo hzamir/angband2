@@ -32,20 +32,15 @@ export class RehydratableComponent implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit() {
-    console.log('RehydratableComponent ngAfterViewInit called');
-    console.log('Container element:', this.container);
     this.setupIntersectionObserver();
   }
 
   private setupIntersectionObserver() {
-    console.log('setupIntersectionObserver called');
     if (this.container?.nativeElement) {
-      console.log('Container nativeElement found, setting up observer');
       this.intersectionObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach(entry => {
             if (entry.isIntersecting) {
-              console.log('Component became visible, calling invokeRehydrate');
               // Component is visible again, invoke rehydrate on the child
               setTimeout(() => this.invokeRehydrate(), 0);
             }
@@ -55,20 +50,14 @@ export class RehydratableComponent implements AfterViewInit, OnDestroy {
       );
 
       this.intersectionObserver.observe(this.container.nativeElement);
-      console.log('IntersectionObserver set up and observing');
-    } else {
-      console.log('Container nativeElement not found');
     }
   }
 
   private invokeRehydrate() {
-    console.log(`invokeRehydrate Rehydrating component in route: ${this.router.url}`);
     // Safety check: ensure container is available
     if (!this.container?.nativeElement) {
-      console.log(`invokeRehydrate returning! there is no native element: ${this.router.url}`);
       return; // Container not ready yet, skip rehydration
     }
-    console.log('invokeRehydrate calling rehydrate on this component');
     
     // Since DataGridComponent extends this class, call rehydrate on this instance
     this.rehydrate();
