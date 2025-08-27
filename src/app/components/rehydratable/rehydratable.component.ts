@@ -22,6 +22,7 @@ export class RehydratableComponent implements AfterViewInit, OnDestroy {
 
   private intersectionObserver?: IntersectionObserver;
   protected destroy$ = new Subject<void>();
+  private isRehydrating = false;
 
   constructor(protected router: Router) {
     // No route subscription needed - just let the child handle route checking
@@ -54,19 +55,16 @@ export class RehydratableComponent implements AfterViewInit, OnDestroy {
   }
 
   private invokeRehydrate() {
-    // Safety check: ensure container is available
-    if (!this.container?.nativeElement) {
-      return; // Container not ready yet, skip rehydration
-    }
-    
-    // Since DataGridComponent extends this class, call rehydrate on this instance
+    if (this.isRehydrating || !this.container?.nativeElement)
+      return;
+    this.isRehydrating = true;
     this.rehydrate();
+    this.isRehydrating = false;
   }
 
   ngOnDestroy() {
-    if (this.intersectionObserver) {
+    if (this.intersectionObserver)
       this.intersectionObserver.disconnect();
-    }
     this.destroy$.next();
     this.destroy$.complete();
   }
