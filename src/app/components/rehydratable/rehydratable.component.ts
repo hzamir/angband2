@@ -1,8 +1,6 @@
 import { Component, ElementRef, AfterViewInit, OnDestroy, ViewChild } from '@angular/core';
 import { Subject } from 'rxjs';
-import { Router, NavigationEnd } from '@angular/router';
-import { filter, takeUntil } from 'rxjs/operators';
-import { RehydrateInterface } from './rehydrate.interface';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-rehydratable',
@@ -21,35 +19,33 @@ import { RehydrateInterface } from './rehydrate.interface';
 })
 export class RehydratableComponent implements AfterViewInit, OnDestroy {
   @ViewChild('container') container!: ElementRef;
-  
+
   private intersectionObserver?: IntersectionObserver;
   protected destroy$ = new Subject<void>();
-  protected pendingScrollRestore: boolean = false;
 
-  constructor(private router: Router) {
-    this.router.events.pipe(
-      filter(event => event instanceof NavigationEnd),
-      takeUntil(this.destroy$)
-    ).subscribe(() => {
-      const currentUrl = this.router.url;
-      if (this.shouldSetPendingScrollRestore(currentUrl)) {
-        this.pendingScrollRestore = true;
-        // Try to restore immediately if component is ready
-        this.attemptImmediateRestore();
-      }
-    });
+  constructor(protected router: Router) {
+    // No route subscription needed - just let the child handle route checking
+  }
+
+  rehydrate(): void {
+    throw new Error('Method not implemented.');
   }
 
   ngAfterViewInit() {
+    console.log('RehydratableComponent ngAfterViewInit called');
+    console.log('Container element:', this.container);
     this.setupIntersectionObserver();
   }
 
   private setupIntersectionObserver() {
+    console.log('setupIntersectionObserver called');
     if (this.container?.nativeElement) {
+      console.log('Container nativeElement found, setting up observer');
       this.intersectionObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach(entry => {
             if (entry.isIntersecting) {
+              console.log('Component became visible, calling invokeRehydrate');
               // Component is visible again, invoke rehydrate on the child
               setTimeout(() => this.invokeRehydrate(), 0);
             }
@@ -59,28 +55,23 @@ export class RehydratableComponent implements AfterViewInit, OnDestroy {
       );
 
       this.intersectionObserver.observe(this.container.nativeElement);
+      console.log('IntersectionObserver set up and observing');
+    } else {
+      console.log('Container nativeElement not found');
     }
   }
 
   private invokeRehydrate() {
-    // Find the child component that implements RehydrateInterface
-    const childElement = this.container.nativeElement.querySelector('[data-rehydratable]');
-    if (childElement && childElement.componentInstance) {
-      const component = childElement.componentInstance;
-      if (typeof component.rehydrate === 'function') {
-        component.rehydrate();
-      }
+    console.log(`invokeRehydrate Rehydrating component in route: ${this.router.url}`);
+    // Safety check: ensure container is available
+    if (!this.container?.nativeElement) {
+      console.log(`invokeRehydrate returning! there is no native element: ${this.router.url}`);
+      return; // Container not ready yet, skip rehydration
     }
-  }
-
-  // Method that subclasses can override to determine if scroll restoration should be pending
-  protected shouldSetPendingScrollRestore(currentUrl: string): boolean {
-    return false; // Default implementation - subclasses should override
-  }
-
-  // Method that subclasses can override to attempt immediate restoration
-  protected attemptImmediateRestore(): void {
-    // Default implementation does nothing - subclasses should override
+    console.log('invokeRehydrate calling rehydrate on this component');
+    
+    // Since DataGridComponent extends this class, call rehydrate on this instance
+    this.rehydrate();
   }
 
   ngOnDestroy() {

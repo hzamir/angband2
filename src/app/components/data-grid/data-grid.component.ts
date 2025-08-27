@@ -1,13 +1,10 @@
-import { Component, Input, OnInit, OnDestroy, ElementRef } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AgGridModule } from 'ag-grid-angular';
 import { ColDef, GridApi, GridReadyEvent, ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
 import { Router } from '@angular/router';
-import { filter, takeUntil } from 'rxjs/operators';
-import { Subject } from 'rxjs';
 import { MockDataService, GridData } from '../../services/mock-data.service';
 import { RehydratableComponent } from '../rehydratable/rehydratable.component';
-import { RehydrateInterface } from '../rehydratable/rehydrate.interface';
 
 // Register AG Grid modules
 ModuleRegistry.registerModules([AllCommunityModule]);
@@ -15,29 +12,27 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 @Component({
   selector: 'app-data-grid',
   standalone: true,
-  imports: [CommonModule, AgGridModule, RehydratableComponent],
+  imports: [CommonModule, AgGridModule],
   template: `
-    <div class="grid-container">
+    <div #container class="grid-container">
       <h3>Grid {{ gridId }}</h3>
       
-      <app-rehydratable>
-        <!-- Working container that makes the grid render -->
-        <div style="width: 800px; height: 500px;" data-rehydratable>
-          <ag-grid-angular
-            #agGrid
-            class="ag-theme-alpine"
-            [rowData]="rowData"
-            [columnDefs]="columnDefs"
-            [defaultColDef]="defaultColDef"
-            [animateRows]="true"
-            [rowHeight]="35"
-            (gridReady)="onGridReady($event)"
-            (bodyScroll)="onBodyScroll($event)"
-            (selectionChanged)="onSelectionChanged($event)"
-            style="width: 100%; height: 100%;">
-          </ag-grid-angular>
-        </div>
-      </app-rehydratable>
+      <!-- Working container that makes the grid render -->
+      <div style="width: 800px; height: 500px;">
+        <ag-grid-angular
+          #agGrid
+          class="ag-theme-alpine"
+          [rowData]="rowData"
+          [columnDefs]="columnDefs"
+          [defaultColDef]="defaultColDef"
+          [animateRows]="true"
+          [rowHeight]="35"
+          (gridReady)="onGridReady($event)"
+          (bodyScroll)="onBodyScroll($event)"
+          (selectionChanged)="onSelectionChanged($event)"
+          style="width: 100%; height: 100%;">
+        </ag-grid-angular>
+      </div>
     </div>
   `,
   styles: [`
@@ -127,25 +122,20 @@ export class DataGridComponent extends RehydratableComponent implements OnInit {
     this.rowData = this.mockDataService.generateGridData(100);
   }
 
-  // Override parent method to determine if scroll restoration should be pending
-  protected override shouldSetPendingScrollRestore(currentUrl: string): boolean {
-    return currentUrl.includes(`/grid?id=${this.gridId}`);
-  }
-
-  // Override parent method to attempt immediate restoration
-  protected override attemptImmediateRestore(): void {
-    this.attemptScrollRestore();
-  }
-
   // Implementation of RehydrateInterface
-  rehydrate(): void {
-    if (this.pendingScrollRestore) {
+  override rehydrate(): void {
+    console.log('rehydrating');
+    // Always check if this is a grid route that needs scroll restoration
+    const currentUrl = this.router.url;
+    if (currentUrl.includes(`/grid?id=${this.gridId}`)) {
+      // Try to restore immediately if grid is ready
       this.attemptScrollRestore();
     }
   }
 
   private attemptScrollRestore() {
-    if (!this.gridApi || !this.scrollPosition || this.scrollPosition === '0,0') {
+    console.log(`attemptScrollRestore`);
+    if (!this.gridApi || !this.scrollPosition) {
       return;
     }
 
@@ -162,8 +152,6 @@ export class DataGridComponent extends RehydratableComponent implements OnInit {
         if (left > 0) {
           this.gridApi.ensureColumnVisible('id');
         }
-
-        this.pendingScrollRestore = false;
       }
     } catch (error) {
       // Grid not ready yet, will retry when component becomes visible
